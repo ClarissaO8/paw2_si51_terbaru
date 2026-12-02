@@ -29,6 +29,9 @@ const Navbar = () => {
         </li>
         <li><NavLink>Settings</NavLink></li>
         <li><NavLink>Logout</NavLink></li>
+        <li><NavLink to="/register">Register</NavLink></li>
+        <li><NavLink to="/about">About</NavLink></li>
+        <li><NavLink to="/login">Login</NavLink></li>
         
       </ul>
       <ThemeSwap/>

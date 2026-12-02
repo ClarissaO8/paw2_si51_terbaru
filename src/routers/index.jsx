@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router";
 import home from "../pages/home/home";
 import about from "../pages/about/about";
+import login from "../pages/login/login";
 import PublicLayout from "../layouts/PublicLayout";
 
 const router = createBrowserRouter([
@@ -39,6 +40,16 @@ const router = createBrowserRouter([
         };
     
 },
+      },
+      {
+        path: "/login",
+        lazy: async () => {
+          const module = await import("../pages/login/login");
+
+          return {
+            Component: module.default,
+          };
+        },
       },
     ],
   },
