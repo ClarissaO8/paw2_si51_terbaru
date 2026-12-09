@@ -3,13 +3,17 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useState } from "react";
 import loginSchema from "./schemas/login.schemas";
+import http from "../../utils/http"; // Sesuaikan lokasi file http kamu
 
 const Login = () => {
   const [isSubmit, setIsSubmit] = useState(false);
+  const [message, setMessage] = useState("");
+  const [isSuccess, setIsSuccess] = useState(false);
 
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(loginSchema),
@@ -17,12 +21,48 @@ const Login = () => {
 
   const onSubmit = async (data) => {
     setIsSubmit(true);
+    setMessage("");
 
     console.log(data);
 
-    await new Promise((resolve) => setTimeout(resolve, 5000));
+    try {
+      const response = await http.post("/login", {
+        email: data.email,
+        password: data.password,
+      });
 
-    setIsSubmit(false);
+      if (response.status === 200 || response.status === 201) {
+        setIsSuccess(true);
+        setMessage("Login Berhasil!");
+
+        console.log(response.data);
+      }
+
+    } catch (error) {
+      console.error("LOGIN ERROR:", error);
+      console.log("STATUS:", error.response?.status);
+      console.log("DATA:", error.response?.data);
+
+      setIsSuccess(false);
+
+      setMessage(
+        error.response?.data?.message ||
+        "Login Gagal! Periksa email dan password kamu."
+      );
+
+      const apiErrors = error.response?.data?.errors;
+
+      if (apiErrors) {
+        for (const field in apiErrors) {
+          setError(field, {
+            message: apiErrors[field],
+          });
+        }
+      }
+
+    } finally {
+      setIsSubmit(false);
+    }
   };
 
   return (
@@ -78,6 +118,18 @@ const Login = () => {
             <button type="reset" className="btn btn-outline">
               Login
             </button>
+
+            {message && (
+              <p
+                className={
+                  isSuccess
+                    ? "text-green-600 font-bold"
+                    : "text-red-600 font-bold"
+                }
+              >
+                {message}
+              </p>
+            )}
           </form>
         </div>
       </div>
